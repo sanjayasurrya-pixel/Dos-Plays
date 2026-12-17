@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sound Demo</title>
+<style>
+button { padding: 10px 20px; margin: 5px; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>Effect Audio Demo</h1>
+<button onclick="Sfx.hit()">Hit</button>
+<button onclick="Sfx.dash()">Dash</button>
+<button onclick="Sfx.goal()">Goal</button>
+<button onclick="Sfx.fail()">Fail</button>
+<button onclick="Sfx.coin()">Coin</button>
+<button onclick="Sfx.pop()">Pop</button>
+<script>
+const Sfx = {
+ init() { if(!this.ac) this.ac = new(window.AudioContext||window.webkitAudioContext)() },
+ play(f, d=0.1, type='triangle', vol=0.06, sweep=0) {
+  this.init(); try { if(this.ac.state === 'suspended') this.ac.resume();
+  const o = this.ac.createOscillator(), g = this.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, this.ac.currentTime);
+  if(sweep) o.frequency.exponentialRampToValueAtTime(f+sweep, this.ac.currentTime+d);
+  g.gain.setValueAtTime(vol, this.ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, this.ac.currentTime+d);
+  o.connect(g); g.connect(this.ac.destination); o.start(); o.stop(this.ac.currentTime+d);
+  } catch(e) {}
+ },
+ hit() { this.play(400, 0.1, 'square', 0.04, 200) },
+ dash() { this.play(800, 0.12, 'sawtooth', 0.03, 400) },
+ goal() { this.play(440, 0.4, 'triangle', 0.07, 440); setTimeout(()=>this.play(660, 0.4, 'triangle', 0.07, 220), 100) },
+ fail() { this.play(150, 0.5, 'sawtooth', 0.06, -50) },
+ coin() { this.play(880, 0.1, 'sine', 0.08, 440) },
+ pop() { this.play(1000, 0.05, 'sine', 0.05, -500) }
+};
+</script>
+</body>
+</html>
